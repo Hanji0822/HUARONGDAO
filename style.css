@@ -1,0 +1,196 @@
+:root {
+    --bg-color: #202020;
+    --board-bg: #2b2b2b;
+    --hero-color: #ff5e57;
+    --tall-color: #4bcffa;
+    --wide-color: #ffdd59;
+    --small-color: #0be881;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg-color);
+    display: flex;
+    justify-content: center;
+    align-items: center; /* 垂直居中 */
+    min-height: 100vh;
+    margin: 0;
+    color: white;
+    /* 防止手機雙擊縮放 */
+    touch-action: manipulation; 
+}
+
+.game-container {
+    width: 100%;
+    max-width: 450px; /* 電腦版最大寬度 */
+    padding: 10px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+h2 { margin: 0; font-size: 1.5rem; }
+
+/* 棋盤現在不寫死寬高，由 JS 控制 */
+.board {
+    background-color: var(--board-bg);
+    border: 4px solid #555;
+    position: relative;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    /* 這裡不需要寫 width/height，JS 會算 */
+    margin-bottom: 20px;
+}
+
+.block {
+    position: absolute;
+    box-sizing: border-box;
+    border-radius: 8px;
+    cursor: grab; /* 滑鼠游標變成手掌 */
+    
+    /* 關鍵：加入平滑過渡動畫 */
+    /* 使用 cubic-bezier 讓移動結束時有一個減速效果，感覺更順滑 */
+    transition: top 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), 
+                left 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    border: 2px solid rgba(255,255,255,0.2);
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.2), 0 4px 6px rgba(0,0,0,0.3);
+    
+    transform-origin: center center;
+    transform: scale(0.92); /* 預設縮放產生間隙 */
+    
+    /* 禁止使用者選取圖片/文字，避免拖曳時變藍色 */
+    user-select: none;
+    touch-action: none; /* 關鍵：禁止瀏覽器預設的滾動行為，交給 JS 處理 */
+}
+.block.dragging {
+    cursor: grabbing; /* 游標變成抓住 */
+    transition: none; /* 拖曳時必須關掉過渡，不然會遲滯 */
+    z-index: 1000; /* 確保拖曳時在最上層 */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.5); /* 拿起來時陰影變深 */
+    transform: scale(0.96); /* 拿起來時稍微變大一點點，更有互動感 */
+}
+/* 角色樣式保持不變... */
+.block.hero { background: linear-gradient(135deg, var(--hero-color), #d63031); z-index: 10; }
+.block.hero::after {
+    content: ''; display: block; width: 40%; height: 40%;
+    border: 4px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    margin: auto; position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+}
+.block.tall { background-color: var(--tall-color); }
+.block.wide { background-color: var(--wide-color); }
+.block.small { background-color: var(--small-color); }
+
+/* 按鈕優化：手機上按鈕要大一點 */
+.controls, .footer-buttons {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap; /* 螢幕太小自動換行 */
+    justify-content: center;
+}
+
+.btn {
+    padding: 12px 20px; /* 加大觸控區域 */
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    color: white;
+    font-size: 1rem;
+    min-width: 80px;
+}
+.btn.secondary { background-color: #576574; }
+.btn.highlight { background-color: #8e44ad; }
+.btn.warning { background-color: #e67e22; }
+.btn.danger { background-color: #c0392b; }
+.btn.primary { background-color: #2980b9; }
+
+/* 彈窗 */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    justify-content: center; align-items: center; z-index: 999;
+}
+.modal-content {
+    background: #333;
+    padding: 30px;
+    border-radius: 10px;
+    text-align: center;
+    width: 80%;
+    max-width: 300px;
+}
+/* 新增樣式：控制列排版 */
+.controls-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+/* 下拉選單樣式 */
+.dropdown {
+    padding: 10px;
+    font-size: 1rem;
+    border-radius: 6px;
+    border: 2px solid #555;
+    background-color: #333;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.hint {
+    color: #aaa;
+    font-size: 13px;
+    margin-top: 15px;
+    line-height: 1.5;
+}
+.solving-mask {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(0,0,0,0.6);
+    backdrop-filter: blur(5px); /* 毛玻璃 */
+    z-index: 500;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px;
+    flex-direction: column;
+}
+
+/* 文字樣式優化 */
+.solving-text {
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* 加一個轉圈圈動畫 */
+.solving-text::before {
+    content: '';
+    width: 20px; height: 20px;
+    border: 3px solid #fff;
+    border-top: 3px solid transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }

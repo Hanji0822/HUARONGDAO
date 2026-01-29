@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>幾何華容道</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h2>幾何華容道</h2>
+            <div class="stats">步數: <span id="stepCount">0</span></div>
+        </div>
+
+        <div class="controls-row">
+            <select id="difficultySelect" class="dropdown" onchange="startGame()">
+                <option value="easy">🟢 休閒簡單</option>
+                <option value="hard" selected>🔴 腦力激盪</option>
+            </select>
+            <button class="btn highlight" onclick="startGame()">🎲 換一關</button>
+        </div>
+
+        <div id="board" class="board"></div>
+
+        <div class="footer-buttons">
+            <button class="btn warning" onclick="undo()">↩ 悔棋</button>
+            <button class="btn danger" onclick="resetCurrentGame()">↻ 重來</button>
+        </div>
+        
+        <p class="hint">目標：將紅色方塊移動到最下方出口</p>
+    </div>
+
+    <div id="winModal" class="modal">
+        <div class="modal-content">
+            <h2>🎉 過關！ 🎉</h2>
+            <p>難度: <span id="finalDiff"></span></p>
+            <p>總步數: <span id="finalSteps">0</span></p>
+            <button class="btn primary" onclick="closeModal()">下一關</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
